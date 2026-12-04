@@ -43,7 +43,7 @@ namespace AM
         [Content("AM/UI/HIDE")]
         public static Texture2D ToggleVisibilityIcon;
 
-        [BundleContent("Materials/CutoffCustom.mat")]   
+        [ShaderContent("AM_CutoffCustom")]
         public static Material CustomCutoffMaterial;
 
         /// <summary>
@@ -52,19 +52,8 @@ namespace AM
         /// </summary>
         public static readonly HashSet<ThingDef> LassoDefs = new HashSet<ThingDef>();
 
-        private static AssetBundle bundle;
-
         public static void Load()
         {
-            try
-            {
-                LoadBundle();
-            }
-            catch (Exception e)
-            {
-                Core.Error("Failed to load asset bundle!", e);
-            }
-
             foreach (var field in typeof(Content).GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic))
             {
                 var type = field.FieldType;
@@ -90,38 +79,20 @@ namespace AM
 
                     field.SetValue(null, value);
                 }
-                else if (field.TryGetAttribute<BundleContentAttribute>(out var attr2))
+                else if (field.TryGetAttribute<ShaderContentAttribute>(out var attr2))
                 {
-                    string path = attr2.Path;
-                    if (!path.StartsWith("Assets/"))
-                        path = "Assets/" + path;
+                    // Native shaders, defined as ShaderDefs in 1.7/Defs/ShaderDefs.
+                    var shaderDef = DefDatabase<ShaderDef>.GetNamedSilentFail(attr2.ShaderDefName);
+                    Material value = null;
 
-                    var value = bundle.LoadAsset(path, field.FieldType);
-
-                    if (value == null)
-                        Log.Error($"Failed to load bundle content: [{field.FieldType.Name}] {path} from any loaded bundle.");
+                    if (shaderDef?.Shader == null)
+                        Log.Error($"Failed to load shader content: [{field.FieldType.Name}] ShaderDef '{attr2.ShaderDefName}' is missing.");
+                    else
+                        value = new Material(shaderDef.Shader) { name = attr2.ShaderDefName };
 
                     field.SetValue(null, value);
                 }
             }
-        }
-
-        private static void LoadBundle()
-        {
-            string bundlePlatformName = GetPlatformName();
-            if (bundlePlatformName == null)
-            {
-                Core.Warn($"Platform: {Application.platform}, 64bit: {Environment.Is64BitOperatingSystem} does not have a corresponding asset bundle. Attempting to use StandaloneLinux64...");
-                bundlePlatformName = "StandaloneLinux64";
-            }
-
-            string bundlePath = Path.Combine(Core.ModContent.RootDir, "Bundles", bundlePlatformName, "animationmod");
-            if (!File.Exists(bundlePath))
-                throw new FileNotFoundException(bundlePath);
-
-            bundle = AssetBundle.LoadFromFile(new FileInfo(bundlePath).FullName);
-            if (bundle == null)
-                throw new Exception($"Asset bundle '{bundlePlatformName}' failed to load!");
         }
 
         public static string GetPlatformName() => Application.platform switch
@@ -155,14 +126,17 @@ namespace AM
         }
     }
 
+    /// <summary>
+    /// Marks a <see cref="Material"/> field to be created from the named <see cref="ShaderDef"/>.
+    /// </summary>
     [AttributeUsage(AttributeTargets.Field)]
-    public class BundleContentAttribute : Attribute
+    public class ShaderContentAttribute : Attribute
     {
-        public readonly string Path;
+        public readonly string ShaderDefName;
 
-        public BundleContentAttribute(string path)
+        public ShaderContentAttribute(string shaderDefName)
         {
-            Path = path ?? throw new ArgumentNullException(nameof(path));
+            ShaderDefName = shaderDefName ?? throw new ArgumentNullException(nameof(shaderDefName));
         }
     }
 }

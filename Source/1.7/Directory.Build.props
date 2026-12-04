@@ -5,7 +5,7 @@
       <RimworldVersion>1.7</RimworldVersion>
 
       <!-- The version of the Krafs.Rimworld.Ref package to reference. -->
-      <RimworldRefVersion>1.7.4979-alpha</RimworldRefVersion>
+      <RimworldRefVersion>1.7.5028</RimworldRefVersion>
 
       <!-- Other common properties -->
       <TargetFramework>net10.0</TargetFramework>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- Split-draw weapon shader, replaces the old CutoffCustom material from the animationmod asset bundle.
+       Source is in 1.7/Shaders/MeleeAnimation. Uses the game's default vertex shader. -->
+  <ShaderDef>
+    <defName>AM_CutoffCustom</defName>
+    <shaderProgram>
+      <fragmentShaderFileName>AM_CutoffCustom.frag.glsl</fragmentShaderFileName>
+      <transparent>true</transparent>
+      <blendMode>Alpha</blendMode>
+      <depthWrite>false</depthWrite>
+      <cullMode>None</cullMode>
+      <renderQueue>3000</renderQueue>
+      <textureWrapOverrides>
+        <li>
+          <key>_MainTex</key>
+          <value>Clamp</value>
+        </li>
+      </textureWrapOverrides>
+    </shaderProgram>
+  </ShaderDef>
+
+</Defs>
