@@ -1,0 +1,19 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+
+  <PropertyGroup>
+      <!-- The Rimworld major version, such as 1.5.  -->
+      <RimworldVersion>1.7</RimworldVersion>
+
+      <!-- The version of the Krafs.Rimworld.Ref package to reference. -->
+      <RimworldRefVersion>1.7.5028</RimworldRefVersion>
+
+      <!-- Other common properties -->
+      <TargetFramework>net10.0</TargetFramework>
+      <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+
+      <!-- Rimworld doesn't use .deps.json files, so don't put them in the mod's Assemblies folders.
+           Executable projects need them and opt back in. -->
+      <GenerateDependencyFile>false</GenerateDependencyFile>
+  </PropertyGroup>
+
+</Project>
