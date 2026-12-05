@@ -42,48 +42,53 @@ namespace AM.Sweep
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void AddQuad(in LineData last, in LineData current, in T t)
         {
-            indices.Add((ushort)vertices.Count);
+            // Front face.
+            AddQuadIndices();
             vertices.Add(last.UpPos);
             colors.Add(default);
-
-            indices.Add((ushort)vertices.Count);
             vertices.Add(last.DownPos);
             colors.Add(default);
             metaData.Add((lastT, colors.Count - 1, colors.Count - 2));
-
-            indices.Add((ushort)vertices.Count);
             vertices.Add(current.DownPos);
             colors.Add(default);
-
-            indices.Add((ushort)vertices.Count);
             vertices.Add(current.UpPos);
             colors.Add(default);
             metaData.Add((t, colors.Count - 2, colors.Count - 1));
 
             // TEMP: double sided by doubling geometry.
-            indices.Add((ushort)vertices.Count);
+            AddQuadIndices();
             vertices.Add(current.UpPos);
             colors.Add(default);
-
-            indices.Add((ushort)vertices.Count);
             vertices.Add(current.DownPos);
             colors.Add(default);
             metaData.Add((t, colors.Count - 1, colors.Count - 2));
-
-            indices.Add((ushort)vertices.Count);
             vertices.Add(last.DownPos);
             colors.Add(default);
-
-            indices.Add((ushort)vertices.Count);
             vertices.Add(last.UpPos);
             colors.Add(default);
             metaData.Add((lastT, colors.Count - 2, colors.Count - 1));
         }
 
+        /// <summary>
+        /// Adds two triangles for the quad made of the next four vertices.
+        /// RimWorld 1.7 treats all mesh indices as triangles, so quad topology cannot be used.
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private void AddQuadIndices()
+        {
+            ushort i = (ushort)vertices.Count;
+            indices.Add(i);
+            indices.Add((ushort)(i + 1));
+            indices.Add((ushort)(i + 2));
+            indices.Add(i);
+            indices.Add((ushort)(i + 2));
+            indices.Add((ushort)(i + 3));
+        }
+
         public void Rebuild()
         {
             Mesh.SetVertices(vertices);
-            Mesh.SetIndices(indices, MeshTopology.Quads, 0);
+            Mesh.SetIndices(indices, MeshTopology.Triangles, 0);
             Mesh.SetColors(colors);
             Mesh.RecalculateNormals();
         }
