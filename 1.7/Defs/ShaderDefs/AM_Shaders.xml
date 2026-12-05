@@ -2,7 +2,8 @@
 <Defs>
 
   <!-- Split-draw weapon shader, replaces the old CutoffCustom material from the animationmod asset bundle.
-       Source is in 1.7/Shaders/MeleeAnimation. Uses the game's default vertex shader. -->
+       Source is in 1.7/Shaders/MeleeAnimation. Uses the game's default vertex shader.
+       No wrap override: the textures must keep Repeat wrapping, because flipped parts use V in [-1, 0]. -->
   <ShaderDef>
     <defName>AM_CutoffCustom</defName>
     <shaderProgram>
@@ -12,12 +13,6 @@
       <depthWrite>false</depthWrite>
       <cullMode>None</cullMode>
       <renderQueue>3000</renderQueue>
-      <textureWrapOverrides>
-        <li>
-          <key>_MainTex</key>
-          <value>Clamp</value>
-        </li>
-      </textureWrapOverrides>
     </shaderProgram>
   </ShaderDef>
 

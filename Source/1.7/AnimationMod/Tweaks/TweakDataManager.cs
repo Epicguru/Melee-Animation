@@ -233,9 +233,9 @@ public static class TweakDataManager
                     break;
             }
 
-            // Core and DLC are stored in asset bundles.
-            // They need to be dumped into a folder.
-            if (texReport.ActiveRetextureMod.IsCoreMod || texReport.ActiveRetextureMod.IsOfficialMod)
+            // Core and DLC are stored in asset bundles, and mods can pack their textures into an Assets.zip.
+            // Those need to be dumped into a folder.
+            if (texReport.ActiveTexture != null && (expectedPath == null || texReport.ActiveRetextureMod.IsCoreMod || texReport.ActiveRetextureMod.IsOfficialMod))
             {
                 string savePath = Path.Combine(outputFolder, $"{weapon.defName}.png");
                 var srcTex = texReport.ActiveTexture;

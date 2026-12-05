@@ -27,6 +27,9 @@ const float HALF_PI = 1.5707963267948966;
 
 void main()
 {
+    // The engine flips V through _MainTex_ST (flipTextureST), so the texture is sampled with the transformed UV
+    // but the cut line is worked out on the raw mesh UV, which matches the Unity UV space the C# side expects.
+    // The mesh uses V in [-1, 0] for vertical flips, so _MainTex must be sampled with Repeat wrapping.
     vec2 uv = vUv * uMaterial._MainTex_ST.zw + uMaterial._MainTex_ST.xy;
 
     vec4 col = texture(_MainTex, uv) * uMaterial._Color;
@@ -38,7 +41,7 @@ void main()
     vec2 a = dir *  10.0 + 0.5 + perp * uMaterial.Distance;
     vec2 b = dir * -10.0 + 0.5 + perp * uMaterial.Distance;
 
-    vec2 p = abs(uv);
+    vec2 p = abs(vUv);
     float side = (p.x - a.x) * (b.y - a.y) - (p.y - a.y) * (b.x - a.x);
     if (uMaterial.Polarity * side < 0.0)
         discard;
