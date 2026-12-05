@@ -22,7 +22,7 @@
 	  <AssemblyAttribute Include="AM.BuildDateAttribute">
 	    <_Parameter1>$([System.DateTime]::UtcNow.ToString("yyyyMMddHHmmss"))</_Parameter1>
 	  </AssemblyAttribute>
-	  <PackageReference Include="BetterFloatMenu" Version="*" />
+	  <PackageReference Include="BetterFloatMenu" Version="15.0.0" />
 	  <PackageReference Include="Krafs.Publicizer" Version="2.2.1">
 	    <PrivateAssets>all</PrivateAssets>
 	    <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
