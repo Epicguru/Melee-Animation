@@ -24,7 +24,7 @@ public static class Patch_PawnRenderer_RenderPawnAt
     public static Vector3 StandaloneHeadPosition;    
 
     [HarmonyPriority(Priority.First)]
-    public static bool Prefix(Pawn ___pawn, PawnRenderTree ___renderTree, ref PawnRenderer.PreRenderResults ___results, ref PawnRenderer.PreRenderResults? __state)
+    public static bool Prefix(PawnRenderer __instance, Vector3 drawLoc, Rot4? rotOverride, bool neverAimWeapon, Pawn ___pawn, PawnRenderTree ___renderTree, ref PawnRenderer.PreRenderResults ___results, ref PawnRenderer.PreRenderResults? __state)
     {
         __state = null; // Harmony requires this to be initialized.
 
@@ -64,6 +64,15 @@ public static class Patch_PawnRenderer_RenderPawnAt
         // ensure that RenderPawnInternal gets called, as opposed to cached rendering.
         // Store the current value of results in 'state', so that is can be restored in the postfix.
         __state = ___results;
+
+        // The results are normally filled in by the game's parallel pre-draw phase, but that may not have run yet
+        // this frame (for example, the first frame of an animation). Fill them in the same way vanilla does,
+        // otherwise the draw args below would be built from empty values with no pawn.
+        if (!___results.valid)
+        {
+            __instance.EnsureGraphicsInitialized();
+            ___results = __instance.ParallelGetPreRenderResults(drawLoc, rotOverride, neverAimWeapon);
+        }
 
         // Setting these values ensures that RenderPawnInternal gets called:
         ___results.valid = true;
