@@ -442,7 +442,7 @@ public class Dialog_AnimationDebugger : Window
         ui.GapLine();
         ui.Label("<color=cyan>CURRENT INFO</color>");
         ui.Gap(6);
-        ui.Label($"Active: {ss.Active} (self: {selectedPart.Active.Evaluate(selectedRenderer.CurrentTime)})");
+        ui.Label($"Active: {ss.Active} (self: {AnimPartSnapshot.EvaluateCurve(selectedPart.Active, selectedRenderer.CurrentTime)})");
         ui.Label($"Local pos: {ss.LocalPosition.ToString("F2")}");
         ui.Label($"Local scl: {ss.LocalScale.ToString("F2")}");
         ui.Label($"World pos: {ss.GetWorldPosition().ToString("F2")}");

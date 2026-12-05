@@ -529,7 +529,36 @@ public struct AnimPartSnapshot
 
     private static float Eval(AnimationCurve curve, float time, float fallback = 0f)
     {
-        return curve?.Evaluate(time) ?? fallback;
+        return curve == null ? fallback : EvaluateCurve(curve, time);
+    }
+
+    /// <summary>
+    /// Evaluates a curve the way Unity does, including stepped (constant) keys.
+    /// RimWorld 1.7's AnimationCurve always uses Hermite interpolation, and the infinite tangents that mark
+    /// a stepped key make it return NaN or infinity instead of holding the left key's value.
+    /// </summary>
+    public static float EvaluateCurve(AnimationCurve curve, float time)
+    {
+        int count = curve.length;
+        if (count >= 2 && time > curve[0].time && time < curve[count - 1].time)
+        {
+            // Find the segment containing the time.
+            int lo = 0, hi = count - 1;
+            while (hi - lo > 1)
+            {
+                int mid = (lo + hi) >> 1;
+                if (curve[mid].time <= time)
+                    lo = mid;
+                else
+                    hi = mid;
+            }
+
+            var left = curve[lo];
+            if (float.IsInfinity(left.outTangent) || float.IsInfinity(curve[hi].inTangent))
+                return left.value;
+        }
+
+        return curve.Evaluate(time);
     }
 
     public readonly override string ToString()
