@@ -401,3 +401,6 @@ Source/UnityProject/UserSettings/
 .idea/**/libraries
 
 Source/1.7/.idea/.idea.AnimationMod/.idea/
+# RimWorld 1.7 generated asset packs
+Assets.zip
+Assets.zip.*
